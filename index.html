@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low Rank Training Guide</title>
+<style>
+  :root {
+    --bg: #eef1f5; --panel: #ffffff; --ink: #16202e; --muted: #56657a;
+    --line: #d3dae4; --accent: #1d4f91; --on-accent: #ffffff;
+    --next: #e3edfb; --done: #2c6e49;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1621; --panel: #182231; --ink: #e8edf5; --muted: #9dabbf;
+      --line: #2b394d; --accent: #8db8f2; --on-accent: #0f1621;
+      --next: #20324b; --done: #7fcda0;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding-bottom: 110px; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+  header.wrap { padding-top: 36px; padding-bottom: 18px; }
+  h1 { margin: 0 0 6px; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.15; text-wrap: balance; }
+  header p { margin: 0; color: var(--muted); max-width: 60ch; }
+  nav {
+    position: sticky; top: 0; z-index: 2; background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; }
+  nav a {
+    flex: none; padding: 6px 12px; border-radius: 6px; color: var(--ink);
+    text-decoration: none; font-size: .9rem; border: 1px solid var(--line); background: var(--panel);
+  }
+  nav a:hover { border-color: var(--accent); }
+  section { scroll-margin-top: 64px; padding-top: 28px; }
+  h2 { margin: 0 0 10px; font-size: 1.2rem; }
+  ol { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  li {
+    display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center;
+    padding: 10px 12px; scroll-margin: 72px 0 130px;
+  }
+  li + li { border-top: 1px solid var(--line); }
+  li .num { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; text-align: right; }
+  li .text { overflow-wrap: anywhere; min-width: 0; }
+  li.done .text { color: var(--muted); }
+  li.done .num { color: var(--done); font-weight: 600; }
+  li.next { background: var(--next); }
+  button {
+    font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer;
+    min-height: 40px; padding: 6px 14px; border-radius: 7px;
+    border: 1px solid var(--accent); background: transparent; color: var(--accent);
+  }
+  li button { min-width: 84px; }
+  button:hover, button.ok, .primary { background: var(--accent); color: var(--on-accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .dock { position: fixed; inset: auto 0 0; background: var(--panel); border-top: 1px solid var(--line); z-index: 3; }
+  .dock .wrap { display: flex; align-items: center; gap: 10px; padding-top: 12px; padding-bottom: 12px; }
+  .dock .info { flex: 1; min-width: 0; }
+  .dock .count { font-size: .82rem; color: var(--muted); }
+  .dock .preview { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dock button { flex: none; }
+  @media (max-width: 520px) {
+    li { grid-template-columns: 28px 1fr auto; gap: 8px; padding: 10px 8px; }
+    li button { min-width: 76px; padding: 6px 8px; }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <h1>Low Rank Training Guide</h1>
+  <p>Highfield City Police Department. Copy each message as you go, or use Copy next at the bottom to work through the script in order.</p>
+</header>
+
+<nav aria-label="Sections"><div class="wrap" id="nav"></div></nav>
+<main class="wrap" id="guide"></main>
+
+<div class="dock">
+  <div class="wrap">
+    <div class="info">
+      <div class="count" id="count" aria-live="polite"></div>
+      <div class="preview" id="preview"></div>
+    </div>
+    <button id="reset" type="button">Restart</button>
+    <button id="nextBtn" class="primary" type="button">Copy next</button>
+  </div>
+</div>
+
+<!--
+  TO EDIT THE GUIDE: change the text below.
+  One message per line. "# " starts a section. "#? " starts a section of quiz questions.
+-->
+<script type="text/plain" id="script">
+# Introduction
+Hello, and welcome to today’s Low Rank Training. I am your host Instructor Xox567123 for today. Refer to me by my divisional rank only.
+During this training, remain respectful, follow instructions and do not distract the other attendees. If you are told to correct something, do so.
+You will be on a 3 strike system throughout this training once you reach three strikes you will be dismissed.
+PTS otherwise known as permission to speak will be active if you speak without it you will be striked.
+Is that understood?
+During this training we will go over the Classroom, Combat Briefing, Quiz and Graduation Ceremony.
+Are there any questions before we begin?
+
+# Uniforms and Faces
+To begin, I will check your uniforms.
+Present, Glock 17!
+To start off, I will check some basic knowledge of faces.
+Left, Face!
+Right, Face!
+Right, Incline!
+About Face!
+About, Face!
+Center Face!
+
+# Formations
+Good job on faces, we will now move on to formations
+This is the formation "STS"!
+This is the formation "SFL!"
+This is the formation "Wedge!"
+Are all of these formations understood?
+SFL!
+Trainees,
+Prepare,
+Forwards,
+March!
+Halt.
+
+# Classroom
+Please take a seat right to left.
+We will now take a moment to go over all classroom rules please ensure while your indoors your follwing all of these rules.
+First, please ensure you do not use all captails or "!" indoors.
+Welcome to the Classroom Section of this training.
+Here, you will be taught the core regulations and expectations of the Highfield City Police Department.
+
+# Force Continuum
+We will begin with the Force Continuum. This explains the different levels of force officers may use when dealing with a situation.
+Officers must always use the lowest reasonable level of force necessary and should attempt to de-escalate situations whenever it is safe to do so.
+The four (4) levels of force are as follows:
+Verbal Communication - Using clear instructions, warnings, and communication to gain cooperation and defuse a situation.
+Hands-On - Using physical control to restrain, guide, or detain a suspect when verbal communication is no longer sufficient.
+Hands-On - Using physical control to restrain, guide, or detain a suspect when verbal communication is no longer sufficient.
+Non-Lethal Force - Using approved non-lethal equipment, such as a baton or taser, to safely control an actively resisting suspect.
+Lethal Force - Using a firearm or other lethal weapon only when there is an immediate threat of serious injury or death.
+The Rules of Engagement explain when each level of force may be used. Your response must always be proportional to the threat you are facing.
+If a suspect is compliant, remain professional and use verbal communication. Give clear instructions and allow them a reasonable opportunity to follow them.
+If a suspect refuses verbal commands but does not pose an active threat, you may use a hands-on approach to control or detain them.
+If a suspect actively resists arrest, attempts to run away after being detained, or physically fights officers, non-lethal force may be used where appropriate.
+If a suspect presents an immediate threat to the life or safety of an officer or civilian, for example, by actively shooting or attempting to seriously injure someone, lethal force is authorised.
+Once the suspect is no longer a threat, you must stop using force.
+Failure to abide by the Force Continuum and Rules of Engagement will result in serious disciplinary action, such as suspension or demotion.
+Is that clear?
+
+# Radio
+We will now move on to radio communication.
+Radio communication is essential during academy operations. Using the radio correctly helps officers remain organised, share important updates, and respond to situations effectively.
+Radio messages should only be used for radio codes found in the Police Handbook, situational reports, location updates, requests for assistance, or other urgent and necessary information.
+Do not spam the radio or use it for casual conversation. You can also find the full list of radio codes in the Police Handbook.
+Is that understood?
+
+# Expectations
+Lastly, we will cover the department’s general expectations:
+Respect - Always treat others with respect. Address higher-ranking personnel as “Sir,” “Ma’am,” or by their official rank, such as “Lieutenant.”
+Discipline - All officers must behave maturely, follow lawful orders from superiors, and protect the department’s image.
+Do you have any questions?
+Sfl.
+Trainees,
+Prepare,
+Forwards,
+March.
+Halt!
+
+# Combat Briefing
+Welcome to the Combat Briefing section of this training.
+This section covers the basic range commands, weapon handling, and controls you will need during operations.
+Remain focused and follow each instruction immediately.
+The basic range commands are:
+Draw - Equip your firearm.
+Aim - Aim your firearm downrange.
+Fire - Fire one shot at the target.
+Fire at Will - Begin firing at the target until you are out of ammunition.
+Reload - Reload your firearm.
+Holster - Put your firearm away.
+Golden Rule: Never shoot while someone is downrange. Failure to follow this rule will result in a strike.
+Only shoot when instructed to do so. If you are unsure about an instruction, ask before acting.
+Is that understood?
+
+# Combat Test
+We will now begin the Combat Test. I will give you a series of commands based on what was explained during this section.
+Follow each command immediately and remain behind the firing line unless instructed otherwise.
+You will be tested on drawing, aiming, firing, reloading, and holstering.
+Draw!
+Aim!
+Fire!
+Fire!
+Fire or your banned!
+Good.
+Fire!
+Fire at Will!
+Reload!
+Holster!
+Good job!
+SFL!
+Trainees,
+Prepare,
+Forwards,
+March!
+Halt.
+
+# Quiz
+We will now move onto the most crucial section of today’s training; the quiz.
+You will be asked five (5) questions based on what you have learned throughout the training, and on basic grammar and respect scenarios. You are required to use proper grammar when answering.
+You must get at least three (3) of the questions correct to pass today’s training. If you get below that, you will fail and be dismissed.
+Is everything understood?
+
+#? Quiz Questions
+What is the purpose of the Force Continuum?
+A civilian is cooperative and follows all of your instructions. What level of force should you use?
+A suspect ignores verbal commands but is not attacking anyone. What should you attempt before escalating force?
+When is lethal force authorised?
+Once a suspect is no longer a threat, what must you do?
+What is Code 2, and when would you use it?
+What does Code 4 mean?
+Name two types of information that may be sent through the police radio.
+What is the Golden Rule?
+Explain why officers must use the lowest reasonable level of force necessary during a situation
+
+# Graduation
+Sfl.
+Trainees,
+Prepare,
+Forwards,
+March.
+Halt.
+Congratulations & well done, our training is now over and you’ve passed. If you have any questions, please ask them now.
+</script>
+
+<script>
+(function () {
+  var KEY = 'low-rank-training-progress';
+  var $ = function (id) { return document.getElementById(id); };
+  var items = [], list = null, isQuiz = false, m = 0, q = 0;
+
+  $('script').textContent.split('\n').forEach(function (raw) {
+    var line = raw.trim();
+    if (!line) return;
+    var head = line.match(/^#(\??)\s+(.*)$/);
+    if (head) {
+      isQuiz = head[1] === '?';
+      var id = head[2].toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      var sec = document.createElement('section'); sec.id = id;
+      var h = document.createElement('h2'); h.textContent = head[2];
+      list = document.createElement('ol');
+      sec.append(h, list); $('guide').append(sec);
+      var a = document.createElement('a'); a.href = '#' + id; a.textContent = head[2];
+      $('nav').append(a);
+      return;
+    }
+    var i = items.length;
+    var label = isQuiz ? 'Q' + (++q) : String(++m);
+    var li = document.createElement('li');
+    var n = document.createElement('span'); n.className = 'num'; n.textContent = label;
+    var t = document.createElement('span'); t.className = 'text'; t.textContent = line;
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy';
+    b.setAttribute('aria-label', 'Copy ' + (isQuiz ? 'question ' + q : 'message ' + m));
+    b.onclick = function () { copyItem(i, b, 'Copy'); };
+    li.append(n, t, b); list.append(li);
+    items.push({ text: line, el: li, label: label });
+  });
+
+  var pos = 0;
+  try { pos = Math.min(items.length, Math.max(0, parseInt(localStorage.getItem(KEY), 10) || 0)); } catch (e) {}
+
+  function render() {
+    items.forEach(function (it, i) {
+      it.el.classList.toggle('done', i < pos);
+      it.el.classList.toggle('next', i === pos);
+    });
+    var end = pos >= items.length;
+    $('count').textContent = pos + ' of ' + items.length + ' done' + (end ? '' : ', next is ' + items[pos].label);
+    $('preview').textContent = end ? 'Training complete' : items[pos].text;
+    $('nextBtn').disabled = end;
+    try { localStorage.setItem(KEY, pos); } catch (e) {}
+  }
+
+  function oldCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return ok;
+  }
+
+  async function copyItem(i, btn, label) {
+    var ok = false;
+    try { await navigator.clipboard.writeText(items[i].text); ok = true; }
+    catch (e) { ok = oldCopy(items[i].text); }
+    btn.textContent = ok ? 'Copied' : 'Failed';
+    btn.classList.toggle('ok', ok);
+    clearTimeout(btn.timer);
+    btn.timer = setTimeout(function () { btn.textContent = label; btn.classList.remove('ok'); }, 1200);
+    if (ok) { pos = i + 1; render(); }
+    return ok;
+  }
+
+  $('nextBtn').onclick = async function () {
+    if (pos < items.length && await copyItem(pos, this, 'Copy next') && items[pos])
+      items[pos].el.scrollIntoView({ block: 'nearest' });
+  };
+  $('reset').onclick = function () { pos = 0; render(); window.scrollTo(0, 0); };
+  render();
+})();
+</script>
+</body>
+</html>
